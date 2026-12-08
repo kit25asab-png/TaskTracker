@@ -3,7 +3,8 @@ namespace TaskTracker
     // Abstract base class: it holds what EVERY kind of task has in common.
     // It is abstract because a plain "work item" is never created on its own,
     // only a TaskItem or a BugTask.
-    public abstract class WorkItem
+    // ": IReportable" means WorkItem promises to have a GetReportLine() method.
+    public abstract class WorkItem : IReportable
     {
         // Private fields so other classes cannot put bad values in directly.
         // They must go through the properties below, which check the value first (encapsulation).
@@ -74,5 +75,16 @@ namespace TaskTracker
         // Abstract method: no code here, each child class MUST write its own version.
         // This is polymorphism - the same call gives a different result for each type.
         public abstract string GetSummary();
+
+        // This keeps the promise made by IReportable.
+        // Written once here, so TaskItem and BugTask both get it for free.
+        public string GetReportLine()
+        {
+            return Id + " | " + Title
+                + " | Due " + DueDate.ToString("yyyy-MM-dd")
+                + " | " + Priority
+                + " | " + Status
+                + " | " + Assignee;
+        }
     }
 }
