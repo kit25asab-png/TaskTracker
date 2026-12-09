@@ -70,3 +70,7 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 .DS_Store
+
+# Files the app creates when it runs
+log.txt
+report.txt
