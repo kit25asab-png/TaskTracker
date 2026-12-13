@@ -1,9 +1,18 @@
+using System.Text.Json.Serialization;
+
 namespace TaskTracker
 {
     // Abstract base class: it holds what EVERY kind of task has in common.
     // It is abstract because a plain "work item" is never created on its own,
     // only a TaskItem or a BugTask.
     // ": IReportable" means WorkItem promises to have a GetReportLine() method.
+    //
+    // The three JSON lines below are needed because WorkItem is abstract.
+    // When saving, JSON adds "Type": "task" or "Type": "bug" to each object.
+    // When loading, it reads that word to know which class to create.
+    [JsonPolymorphic(TypeDiscriminatorPropertyName = "Type")]
+    [JsonDerivedType(typeof(TaskItem), "task")]
+    [JsonDerivedType(typeof(BugTask), "bug")]
     public abstract class WorkItem : IReportable
     {
         // Private fields so other classes cannot put bad values in directly.
