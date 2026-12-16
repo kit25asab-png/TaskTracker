@@ -1,3 +1,6 @@
-// Phase 1: just a placeholder so the project builds and runs.
-// Later this file will only create App and call Run().
-Console.WriteLine("Task Tracker - project setup done.");
+using TaskTracker;
+
+// Program.cs is kept tiny on purpose: it only starts the app.
+// All the real work is in App and the other classes.
+App app = new App();
+app.Run();
