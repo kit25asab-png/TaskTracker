@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace TaskTracker
 {
     // App runs the menu and talks to the user.
@@ -78,36 +80,34 @@ namespace TaskTracker
 
         private void AddTask()
         {
-            Console.Write("Type (task/bug): ");
-            string type = Console.ReadLine() ?? "";
-
-            Console.Write("ID (e.g. T001): ");
-            string id = Console.ReadLine() ?? "";
-
-            Console.Write("Title: ");
-            string title = Console.ReadLine() ?? "";
-
-            Console.Write("Assignee: ");
-            string assignee = Console.ReadLine() ?? "";
-
-            Console.Write("Due date (yyyy-MM-dd): ");
-            DateTime dueDate = DateTime.Parse(Console.ReadLine() ?? "");
-
-            Console.Write("Priority (1 = Low, 2 = Medium, 3 = High): ");
-            Priority priority = (Priority)int.Parse(Console.ReadLine() ?? "");
+            string type = ReadType();
+            string id = ReadNewId();
+            string title = ReadText("Title: ");
+            string assignee = ReadText("Assignee: ");
+            DateTime dueDate = ReadDate("Due date (yyyy-MM-dd): ");
+            Priority priority = (Priority)ReadNumber("Priority (1 = Low, 2 = Medium, 3 = High): ", 1, 3);
 
             // Only bugs have a severity, so only ask for it when it is a bug.
             int severity = 1;
-            if (type.Trim().ToLower() == "bug")
+            if (type == "bug")
             {
-                Console.Write("Severity (1 to 5): ");
-                severity = int.Parse(Console.ReadLine() ?? "");
+                severity = ReadNumber("Severity (1 to 5): ", 1, 5);
             }
 
-            // The factory decides whether to make a TaskItem or a BugTask.
-            WorkItem task = TaskFactory.CreateTask(type, id, title, assignee, dueDate, priority, severity);
-            _manager.AddTask(task);
-            Console.WriteLine("Task " + task.Id + " added.");
+            try
+            {
+                // The factory decides whether to make a TaskItem or a BugTask.
+                WorkItem task = TaskFactory.CreateTask(type, id, title, assignee, dueDate, priority, severity);
+                _manager.AddTask(task);
+                Console.WriteLine("Task " + task.Id + " added.");
+            }
+            catch (ArgumentException ex)
+            {
+                // Safety net: the checks above should stop bad values, but if one gets
+                // through (for example a duplicate ID) we show it instead of crashing.
+                Console.WriteLine("Task not added: " + ex.Message);
+                Logger.Instance.Error("Add task failed: " + ex.Message);
+            }
         }
 
         private void ViewAll()
@@ -127,11 +127,8 @@ namespace TaskTracker
 
         private void ChangeStatus()
         {
-            Console.Write("ID of the task: ");
-            string id = Console.ReadLine() ?? "";
-
-            Console.Write("New status (1 = ToDo, 2 = InProgress, 3 = Done): ");
-            int number = int.Parse(Console.ReadLine() ?? "");
+            string id = ReadText("ID of the task: ");
+            int number = ReadNumber("New status (1 = ToDo, 2 = InProgress, 3 = Done): ", 1, 3);
             // Our Status enum starts at 0 (ToDo), so take 1 away from the menu number.
             Status newStatus = (Status)(number - 1);
 
@@ -147,8 +144,7 @@ namespace TaskTracker
 
         private void DeleteTask()
         {
-            Console.Write("ID of the task to delete: ");
-            string id = Console.ReadLine() ?? "";
+            string id = ReadText("ID of the task to delete: ");
 
             if (_manager.DeleteTask(id))
             {
@@ -165,6 +161,99 @@ namespace TaskTracker
             if (_storage.Save(_manager.GetAll()))
             {
                 Console.WriteLine("Saved " + _manager.Count + " tasks.");
+            }
+        }
+
+        // ---------- Input helpers ----------
+        // Each helper keeps asking until the input is valid,
+        // so a typo never crashes the app - the user just tries again.
+
+        private string ReadText(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string input = (Console.ReadLine() ?? "").Trim();
+                if (input != "")
+                {
+                    return input;
+                }
+                Console.WriteLine("This cannot be empty, please try again.");
+            }
+        }
+
+        private int ReadNumber(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string input = Console.ReadLine() ?? "";
+                try
+                {
+                    int number = int.Parse(input);
+                    if (number >= min && number <= max)
+                    {
+                        return number;
+                    }
+                    Console.WriteLine("Please enter a number from " + min + " to " + max + ".");
+                }
+                catch (FormatException)
+                {
+                    // For example "abc" or "two".
+                    Console.WriteLine("That is not a number, please try again.");
+                }
+                catch (OverflowException)
+                {
+                    // For example 99999999999, too big for an int.
+                    Console.WriteLine("That number is too big, please try again.");
+                }
+            }
+        }
+
+        private DateTime ReadDate(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string input = (Console.ReadLine() ?? "").Trim();
+                try
+                {
+                    // ParseExact only accepts yyyy-MM-dd, so "12/06/2026" (which could mean
+                    // two different dates) is rejected instead of guessed.
+                    return DateTime.ParseExact(input, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine("Please use the format yyyy-MM-dd, for example 2026-12-20.");
+                }
+            }
+        }
+
+        private string ReadType()
+        {
+            while (true)
+            {
+                string type = ReadText("Type (task/bug): ").ToLower();
+                if (type == "task" || type == "bug")
+                {
+                    return type;
+                }
+                Console.WriteLine("Please type task or bug.");
+            }
+        }
+
+        // Asks for an ID until the user gives one that is not already used.
+        // Checked here so the user does not type every field first and only then find out.
+        private string ReadNewId()
+        {
+            while (true)
+            {
+                string id = ReadText("ID (e.g. T001): ");
+                if (!_manager.IdExists(id))
+                {
+                    return id;
+                }
+                Console.WriteLine("ID " + id.ToUpper() + " is already used, please choose another one.");
             }
         }
     }
