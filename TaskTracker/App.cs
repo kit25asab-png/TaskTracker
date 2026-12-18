@@ -47,9 +47,11 @@ namespace TaskTracker
                         DeleteTask();
                         break;
                     case "5":
+                        Search();
+                        break;
                     case "6":
                     case "7":
-                        // Search, sort and report are built in Phase 5 and 6.
+                        // Sort and report are still being built.
                         Console.WriteLine("Coming soon.");
                         break;
                     case "8":
@@ -153,6 +155,44 @@ namespace TaskTracker
             else
             {
                 Console.WriteLine("No task found with ID " + id);
+            }
+        }
+
+        private void Search()
+        {
+            int choice = ReadNumber("Search by: 1 = title or assignee, 2 = exact ID: ", 1, 2);
+
+            if (choice == 1)
+            {
+                string text = ReadText("Text to search for: ");
+                List<WorkItem> results = SearchSort.LinearSearch(_manager.GetAll(), text);
+                Logger.Instance.Info("Linear search for '" + text + "' found " + results.Count + " tasks");
+
+                if (results.Count == 0)
+                {
+                    Console.WriteLine("No tasks found.");
+                }
+                foreach (WorkItem task in results)
+                {
+                    Console.WriteLine(task.GetSummary());
+                }
+            }
+            else
+            {
+                string id = ReadText("ID to find: ");
+                // Sort first, because binary search needs a sorted list.
+                List<WorkItem> sorted = SearchSort.SortById(_manager.GetAll());
+                int index = SearchSort.BinarySearchById(sorted, id);
+                Logger.Instance.Info("Binary search for ID " + id.ToUpper() + (index == -1 ? " found nothing" : " found a task"));
+
+                if (index == -1)
+                {
+                    Console.WriteLine("No task found with ID " + id);
+                }
+                else
+                {
+                    Console.WriteLine(sorted[index].GetSummary());
+                }
             }
         }
 
