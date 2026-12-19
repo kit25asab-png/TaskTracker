@@ -80,5 +80,89 @@ namespace TaskTracker
             }
             return -1;                      // not found
         }
+
+        // ---------- Sorting ----------
+
+        // Decides which of two tasks should come first when sorting by due date.
+        // Returns a negative number if a comes first, positive if b comes first, 0 if equal.
+        // If two tasks have the same date we use the ID as a tie-breaker, so the
+        // order is always the same (this matters when we compare with List.Sort later).
+        public static int CompareByDueDate(WorkItem a, WorkItem b)
+        {
+            int result = a.DueDate.CompareTo(b.DueDate);   // earliest date first
+            if (result == 0)
+            {
+                result = string.CompareOrdinal(a.Id, b.Id);
+            }
+            return result;
+        }
+
+        // Same idea for priority: High first, then Medium, then Low.
+        // Ties are broken by due date, then by ID.
+        public static int CompareByPriority(WorkItem a, WorkItem b)
+        {
+            // b compared to a (not a to b) so the BIGGER priority (High = 3) comes first.
+            int result = b.Priority.CompareTo(a.Priority);
+            if (result == 0)
+            {
+                result = CompareByDueDate(a, b);
+            }
+            return result;
+        }
+
+        // BUBBLE SORT: go through the list again and again, swapping any two
+        // neighbours that are in the wrong order. After each pass the "biggest"
+        // item has bubbled to the end, so the next pass can stop one place earlier.
+        // Easy to understand but slow on big lists (about n x n comparisons).
+        public static List<WorkItem> BubbleSortByDueDate(List<WorkItem> tasks)
+        {
+            List<WorkItem> sorted = new List<WorkItem>(tasks);   // copy, keep the original as it is
+
+            for (int pass = 0; pass < sorted.Count - 1; pass++)
+            {
+                bool swapped = false;
+                for (int i = 0; i < sorted.Count - 1 - pass; i++)
+                {
+                    if (CompareByDueDate(sorted[i], sorted[i + 1]) > 0)
+                    {
+                        WorkItem temp = sorted[i];
+                        sorted[i] = sorted[i + 1];
+                        sorted[i + 1] = temp;
+                        swapped = true;
+                    }
+                }
+                // No swaps in a whole pass means the list is already sorted, so stop early.
+                if (!swapped)
+                {
+                    break;
+                }
+            }
+            return sorted;
+        }
+
+        public static List<WorkItem> BubbleSortByPriority(List<WorkItem> tasks)
+        {
+            List<WorkItem> sorted = new List<WorkItem>(tasks);
+
+            for (int pass = 0; pass < sorted.Count - 1; pass++)
+            {
+                bool swapped = false;
+                for (int i = 0; i < sorted.Count - 1 - pass; i++)
+                {
+                    if (CompareByPriority(sorted[i], sorted[i + 1]) > 0)
+                    {
+                        WorkItem temp = sorted[i];
+                        sorted[i] = sorted[i + 1];
+                        sorted[i + 1] = temp;
+                        swapped = true;
+                    }
+                }
+                if (!swapped)
+                {
+                    break;
+                }
+            }
+            return sorted;
+        }
     }
 }

@@ -50,8 +50,10 @@ namespace TaskTracker
                         Search();
                         break;
                     case "6":
+                        Sort();
+                        break;
                     case "7":
-                        // Sort and report are still being built.
+                        // The report is built in Phase 6.
                         Console.WriteLine("Coming soon.");
                         break;
                     case "8":
@@ -194,6 +196,35 @@ namespace TaskTracker
                     Console.WriteLine(sorted[index].GetSummary());
                 }
             }
+        }
+
+        private void Sort()
+        {
+            if (_manager.Count == 0)
+            {
+                Console.WriteLine("No tasks to sort.");
+                return;
+            }
+
+            int choice = ReadNumber("Sort by: 1 = due date, 2 = priority: ", 1, 2);
+            List<WorkItem> sorted;
+
+            if (choice == 1)
+            {
+                sorted = SearchSort.BubbleSortByDueDate(_manager.GetAll());
+                Console.WriteLine("Tasks by due date (earliest first):");
+            }
+            else
+            {
+                sorted = SearchSort.BubbleSortByPriority(_manager.GetAll());
+                Console.WriteLine("Tasks by priority (High first):");
+            }
+
+            foreach (WorkItem task in sorted)
+            {
+                Console.WriteLine(task.GetSummary());
+            }
+            Logger.Instance.Info("Tasks sorted by " + (choice == 1 ? "due date" : "priority") + " with bubble sort");
         }
 
         private void SaveTasks()
