@@ -208,15 +208,18 @@ namespace TaskTracker
 
             int choice = ReadNumber("Sort by: 1 = due date, 2 = priority: ", 1, 2);
             List<WorkItem> sorted;
+            List<WorkItem> builtInSorted;
 
             if (choice == 1)
             {
                 sorted = SearchSort.BubbleSortByDueDate(_manager.GetAll());
+                builtInSorted = SearchSort.BuiltInSortByDueDate(_manager.GetAll());
                 Console.WriteLine("Tasks by due date (earliest first):");
             }
             else
             {
                 sorted = SearchSort.BubbleSortByPriority(_manager.GetAll());
+                builtInSorted = SearchSort.BuiltInSortByPriority(_manager.GetAll());
                 Console.WriteLine("Tasks by priority (High first):");
             }
 
@@ -224,7 +227,14 @@ namespace TaskTracker
             {
                 Console.WriteLine(task.GetSummary());
             }
-            Logger.Instance.Info("Tasks sorted by " + (choice == 1 ? "due date" : "priority") + " with bubble sort");
+
+            // Show that our bubble sort and the built-in List.Sort agree.
+            bool same = SearchSort.SameOrder(sorted, builtInSorted);
+            Console.WriteLine();
+            Console.WriteLine("Bubble sort and built-in List.Sort give the same order: " + (same ? "Yes" : "No"));
+
+            string sortName = choice == 1 ? "due date" : "priority";
+            Logger.Instance.Info("Tasks sorted by " + sortName + ", bubble sort matches List.Sort: " + (same ? "Yes" : "No"));
         }
 
         private void SaveTasks()

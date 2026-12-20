@@ -164,5 +164,42 @@ namespace TaskTracker
             }
             return sorted;
         }
+
+        // ---------- Built-in sort, to check our bubble sort ----------
+
+        // List.Sort is the sort that comes with C#. It is much faster than bubble sort.
+        // We give it the SAME compare method, so if our bubble sort is correct,
+        // both should give exactly the same order.
+        public static List<WorkItem> BuiltInSortByDueDate(List<WorkItem> tasks)
+        {
+            List<WorkItem> sorted = new List<WorkItem>(tasks);
+            sorted.Sort(CompareByDueDate);
+            return sorted;
+        }
+
+        public static List<WorkItem> BuiltInSortByPriority(List<WorkItem> tasks)
+        {
+            List<WorkItem> sorted = new List<WorkItem>(tasks);
+            sorted.Sort(CompareByPriority);
+            return sorted;
+        }
+
+        // True if both lists have the same tasks in the same order (checked by ID).
+        public static bool SameOrder(List<WorkItem> first, List<WorkItem> second)
+        {
+            if (first.Count != second.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < first.Count; i++)
+            {
+                if (first[i].Id != second[i].Id)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 }
