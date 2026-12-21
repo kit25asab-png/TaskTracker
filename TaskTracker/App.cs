@@ -9,6 +9,8 @@ namespace TaskTracker
     {
         private const string DataFile = "tasks.json";
 
+        private const string ReportFile = "report.txt";
+
         private readonly FileStorage _storage;
         private readonly TaskManager _manager;
 
@@ -53,8 +55,7 @@ namespace TaskTracker
                         Sort();
                         break;
                     case "7":
-                        // The report is built in Phase 6.
-                        Console.WriteLine("Coming soon.");
+                        ExportReport();
                         break;
                     case "8":
                         SaveTasks();
@@ -235,6 +236,15 @@ namespace TaskTracker
 
             string sortName = choice == 1 ? "due date" : "priority";
             Logger.Instance.Info("Tasks sorted by " + sortName + ", bubble sort matches List.Sort: " + (same ? "Yes" : "No"));
+        }
+
+        private void ExportReport()
+        {
+            ReportWriter writer = new ReportWriter(ReportFile);
+            if (writer.WriteReport(_manager.GetAll()))
+            {
+                Console.WriteLine("Report saved to " + ReportFile);
+            }
         }
 
         private void SaveTasks()
