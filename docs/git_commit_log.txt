@@ -1,0 +1,19 @@
+3f9b403 | 2026-12-26 07:51:15 +0000 | fixed Logger.Instance in class diagram
+a58c407 | 2026-12-24 03:15:23 +0000 | added diagrams and README
+f5276cb | 2026-12-23 09:31:47 +0000 | added unit tests
+4b46897 | 2026-12-22 02:01:40 +0000 | added sample tasks
+274731b | 2026-12-21 08:05:51 +0000 | export report for overdue and upcoming tasks
+b4c93be | 2026-12-20 07:46:42 +0000 | compared my sort with built in List.Sort
+7f5670f | 2026-12-19 14:45:43 +0000 | wrote my own bubble sort for due date and priority
+e49647f | 2026-12-18 07:50:42 +0000 | added linear search and binary search by id
+4ccd38f | 2026-12-17 03:57:35 +0000 | added input checks so wrong input doesnt crash
+4f5d7de | 2026-12-16 12:53:46 +0000 | made the main menu and kept Program.cs small
+df77a36 | 2026-12-15 03:45:59 +0000 | TaskManager can add, change status and delete tasks
+0c90367 | 2026-12-14 15:27:22 +0000 | handle missing or broken json file without crashing
+60ec5e9 | 2026-12-13 06:53:22 +0000 | saving and loading tasks with json working
+0204a82 | 2026-12-09 14:45:56 +0000 | logger now writes to log.txt (singleton)
+d47c156 | 2026-12-08 15:34:54 +0000 | added TaskFactory to create tasks
+ea2b7a1 | 2026-12-08 15:32:22 +0000 | added IReportable interface (learning how interfaces work)
+c8b70c6 | 2026-12-07 13:51:04 +0000 | made WorkItem base class and the two task types
+e1470c7 | 2026-12-06 09:29:57 +0000 | added gitignore and started README
+4c31293 | 2026-12-06 09:29:06 +0000 | initial commit - created solution with console app and test project
