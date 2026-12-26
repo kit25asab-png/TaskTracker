@@ -78,7 +78,7 @@ classDiagram
         -Logger _instance$
         -string _filePath
         -Logger()
-        +Instance$ Logger
+        +Logger Instance$
         +Info(message) void
         +Error(message) void
     }
