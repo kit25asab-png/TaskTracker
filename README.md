@@ -69,7 +69,7 @@ TaskTracker.sln
 │   ├── ReportWriter.cs     writes report.txt using IReportable
 │   └── tasks.json          12 sample tasks
 ├── TaskTracker.Tests/      MSTest unit tests
-└── docs/                   diagrams, backlog, debugging template, video plan, git log
+└── docs/                   UML diagrams (class and sequence) and git commit log
 ```
 
 ## Design choices
@@ -105,3 +105,4 @@ TaskTracker.sln
 ## Documentation
 - [Class diagram](docs/ClassDiagram.md)
 - [Sequence diagram – Add task](docs/SequenceDiagram.md)
+- [Git commit log](docs/git_commit_log.txt)
