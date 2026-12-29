@@ -106,3 +106,4 @@ TaskTracker.sln
 - [Class diagram](docs/ClassDiagram.md)
 - [Sequence diagram – Add task](docs/SequenceDiagram.md)
 - [Git commit log](docs/git_commit_log.txt)
+
