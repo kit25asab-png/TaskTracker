@@ -19,6 +19,7 @@ namespace TaskTracker.Tests
         public void CleanUp()
         {
             File.Delete(_path);
+            File.Delete(_path + ".broken");
         }
 
         [TestMethod]
@@ -44,11 +45,18 @@ namespace TaskTracker.Tests
         }
 
         [TestMethod]
-        public void Load_BrokenJson_GivesEmptyList()
+        public void Load_BrokenJson_GivesEmptyListAndKeepsCopy()
         {
-            File.WriteAllText(_path, "[ { \"Type\": \"task\", ");
+            string brokenJson = "[ { \"Type\": \"task\", ";
+            File.WriteAllText(_path, brokenJson);
+            FileStorage storage = new FileStorage(_path);
 
-            Assert.AreEqual(0, new FileStorage(_path).Load().Count);
+            List<WorkItem> tasks = storage.Load();
+            // The app saves on exit. This used to wipe the user's file for good.
+            storage.Save(tasks);
+
+            Assert.AreEqual(0, tasks.Count);
+            Assert.AreEqual(brokenJson, File.ReadAllText(_path + ".broken"));
         }
 
         [TestMethod]

@@ -78,6 +78,7 @@ namespace TaskTracker
                 // The file is broken: empty, half written, or edited by hand with a mistake.
                 Console.WriteLine("The tasks file is broken, starting with an empty list.");
                 Logger.Instance.Error("Broken JSON in " + _filePath + ": " + ex.Message);
+                KeepBrokenCopy();
                 return new List<WorkItem>();
             }
             catch (ArgumentException ex)
@@ -86,6 +87,7 @@ namespace TaskTracker
                 // or Severity 9. Our property checks in WorkItem/BugTask throw this.
                 Console.WriteLine("The tasks file has an invalid value, starting with an empty list.");
                 Logger.Instance.Error("Invalid value in " + _filePath + ": " + ex.Message);
+                KeepBrokenCopy();
                 return new List<WorkItem>();
             }
             catch (IOException ex)
@@ -99,6 +101,30 @@ namespace TaskTracker
                 Console.WriteLine("No permission to read the tasks file, starting with an empty list.");
                 Logger.Instance.Error("No permission to read " + _filePath + ": " + ex.Message);
                 return new List<WorkItem>();
+            }
+        }
+
+        // The app saves on exit, which would replace the broken file with an empty list.
+        // So we copy the broken file first, and the user can still repair it by hand.
+        private void KeepBrokenCopy()
+        {
+            string copyPath = _filePath + ".broken";
+
+            try
+            {
+                File.Copy(_filePath, copyPath, true);
+                Console.WriteLine("Your old file was kept as " + copyPath);
+                Logger.Instance.Info("Broken file copied to " + copyPath);
+            }
+            catch (IOException ex)
+            {
+                Console.WriteLine("Could not keep a copy of the broken file: " + ex.Message);
+                Logger.Instance.Error("Could not copy broken file: " + ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                Console.WriteLine("No permission to keep a copy of the broken file: " + ex.Message);
+                Logger.Instance.Error("Could not copy broken file, no permission: " + ex.Message);
             }
         }
     }
